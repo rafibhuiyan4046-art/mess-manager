@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -163,11 +164,17 @@ public class Main {
         }
         try {
             for (String line : Files.readAllLines(DATA_FILE)) {
-                String[] parts = line.split(",");
-                Member m = new Member(parts[0]);
-                m.meals = Double.parseDouble(parts[1]);
-                m.expense = Double.parseDouble(parts[2]);
-                members.add(m);
+                try {
+                    String[] parts = line.split(",");
+                    Member m = new Member(parts[0]);
+                    m.meals = Double.parseDouble(parts[1]);
+                    m.expense = Double.parseDouble(parts[2]);
+                    members.add(m);
+                } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
+                    // Keep a copy of the file, because the next save drops the bad line
+                    Files.copy(DATA_FILE, Path.of("members-backup.txt"), StandardCopyOption.REPLACE_EXISTING);
+                    System.out.println("Skipped a damaged line. A copy is in members-backup.txt");
+                }
             }
         } catch (IOException e) {
             System.out.println("Could not load data.");
